@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Luma Market | Personalized Shopping</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='store.css') }}">
+</head>
+<body>
+  <header>
+    <div class="nav wrap">
+      <a class="brand" href="/">Luma Market</a>
+      <button id="cart-open" class="cart-button">Cart (<span id="cart-count">0</span>)</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">PERSONAL SHOPPING</p>
+        <h1>Discover your next favorite.</h1>
+        <p>Explore products selected for your interests and budget.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i></div>
+    </section>
+    <form class="filters" method="get" action="/">
+      <label>Search products
+        <input name="search" type="search" value="{{ search }}" placeholder="Try headphones or phone">
+      </label>
+      <label>Max budget (Rs.)
+        <input name="budget" type="number" min="0" step="any" value="{{ budget }}" placeholder="Any budget">
+      </label>
+      <label>Interest
+        <select name="interest">
+          {% for item in ['All','Camera','Study','Music','Fitness','Gaming'] %}
+          <option {% if interest == item %}selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Category
+        <select name="category">
+          {% for item in ['All','Mobiles','Laptops','Audio','Wearables','Accessories'] %}
+          <option {% if category == item %}selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="primary" type="submit">Recommend</button>
+      <a class="reset" href="/">Reset</a>
+    </form>
+    <div class="section-head">
+      <h2>Recommended for you</h2>
+      <span>{{ products|length }} products</span>
+    </div>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <section class="grid">
+      {% for p in products %}
+      <article class="card">
+        <div class="art art-{{ p.type }}">
+          <svg viewBox="0 0 260 160" role="img" aria-label="{{ p.type }} illustration">
+            <ellipse cx="130" cy="141" rx="79" ry="8" fill="#223d4830"/>
+            {% if p.type == 'phone' %}
+            <path d="M105 20 L113 15 L158 15 L158 134 L150 139 L105 139Z" fill="#425272"/>
+            <rect x="103" y="19" width="47" height="120" rx="8" fill="#182640"/>
+            <rect x="107" y="24" width="39" height="108" rx="5" fill="#6565e9"/>
+            <path d="M107 101 L146 52 V127 Q146 132 141 132 H112 Q107 132 107 127Z" fill="#3738a0"/>
+            <rect x="119" y="26" width="15" height="4" rx="2" fill="#182640"/>
+            {% elif p.type == 'laptop' %}
+            <rect x="56" y="21" width="148" height="98" rx="6" fill="#28394f"/>
+            <rect x="62" y="27" width="136" height="84" rx="3" fill="#54a9e5"/>
+            <path d="M62 95 L101 48 L140 85 L172 58 L198 93 V111 H62Z" fill="#3159ad"/>
+            <path d="M56 119 H204 L223 132 H37Z" fill="#74869b"/>
+            <path d="M113 121 H147 L151 126 H109Z" fill="#bdc9d5"/>
+            {% elif p.type == 'headphones' %}
+            <path d="M77 99 V76 C77 5 183 5 183 76 V99" fill="none" stroke="#26384a" stroke-width="15" stroke-linecap="round"/>
+            <path d="M77 75 C77 12 183 12 183 75" fill="none" stroke="#547465" stroke-width="7"/>
+            <rect x="65" y="77" width="26" height="54" rx="12" fill="#26384a"/>
+            <rect x="169" y="77" width="26" height="54" rx="12" fill="#26384a"/>
+            <rect x="73" y="83" width="13" height="42" rx="6" fill="#459877"/>
+            <rect x="174" y="83" width="13" height="42" rx="6" fill="#459877"/>
+            {% elif p.type == 'watch' %}
+            <rect x="113" y="9" width="34" height="126" rx="10" fill="#c8723e"/>
+            <rect x="100" y="40" width="60" height="66" rx="14" fill="#718198"/>
+            <rect x="104" y="44" width="52" height="58" rx="11" fill="#182640"/>
+            <circle cx="130" cy="73" r="18" fill="none" stroke="#5ee0a5" stroke-width="3"/>
+            <text x="130" y="77" text-anchor="middle" fill="white" font-size="11">10:30</text>
+            {% elif p.type == 'keyboard' %}
+            <path d="M25 48 H235 L243 111 H17Z" fill="#34445a"/>
+            {% for row in range(3) %}{% for col in range(12) %}
+            <rect x="{{ 31+col*16.5 }}" y="{{ 55+row*14 }}" width="13" height="10" rx="2" fill="{{ ['#a395f2','#70bdec','#ea91bd'][row] }}"/>
+            {% endfor %}{% endfor %}
+            <rect x="80" y="99" width="100" height="7" rx="2" fill="#74c9ec"/>
+            {% endif %}
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="meta"><span>{{ p.category }}</span><b>★ {{ p.rating }}</b></div>
+          <h3>{{ p.name }}</h3>
+          <p class="details">{{ p.details }}</p>
+          <strong class="price">Rs. {{ "{:,}".format(p.price) }}</strong>
+          <p class="reason">{% if interest != 'All' and p.interest == interest %}Matches your interest{% else %}Available in catalog{% endif %}</p>
+          <button class="primary add" data-name="{{ p.name }}" data-price="{{ p.price }}">Add to cart</button>
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+    {% if not products and not error %}<p>No matching products. Try a different search or budget.</p>{% endif %}
+  </main>
+  <dialog id="cart-dialog">
+    <h2>Your cart</h2>
+    <div id="cart-items"></div>
+    <p id="cart-total"></p>
+    <button class="primary" id="cart-close">Close</button>
+  </dialog>
+  <script src="{{ url_for('static', filename='store.js') }}"></script>
+</body>
+</html>
